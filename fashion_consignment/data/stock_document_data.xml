@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_writeoff" model="ir.sequence">
+            <field name="name">Stock Write-off</field>
+            <field name="code">fc.stock.document.writeoff</field>
+            <field name="prefix">WO/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="implementation">no_gap</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_posting" model="ir.sequence">
+            <field name="name">Stock Posting</field>
+            <field name="code">fc.stock.document.posting</field>
+            <field name="prefix">PST/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="implementation">no_gap</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_regrading" model="ir.sequence">
+            <field name="name">Stock Regrading</field>
+            <field name="code">fc.stock.document.regrading</field>
+            <field name="prefix">RG/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="implementation">no_gap</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!-- Technical virtual locations: stock leaves to / comes from here.
+             Accounting is taken from the document, not from these locations. -->
+        <record id="location_writeoff" model="stock.location">
+            <field name="name">Write-off</field>
+            <field name="usage">inventory</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="location_posting" model="stock.location">
+            <field name="name">Posting</field>
+            <field name="usage">inventory</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="location_regrading" model="stock.location">
+            <field name="name">Regrading</field>
+            <field name="usage">inventory</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>

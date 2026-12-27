@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fc_res_config_settings_view_form_purchase" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.fashion.consignment</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="purchase.res_config_settings_view_form_purchase"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='purchase']" position="inside">
+                <block title="Fashion Consignment" name="fc_purchase_settings">
+                    <setting string="Purchase Price Fallback"
+                             help="Share of the sales price used on purchase orders for products that were never received">
+                        <field name="fc_po_fallback_rate" class="o_light_label"/> %
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_fc_stock_document_user,fc.stock.document user,model_fc_stock_document,stock.group_stock_user,1,1,1,1
+access_fc_stock_document_line_user,fc.stock.document.line user,model_fc_stock_document_line,stock.group_stock_user,1,1,1,1

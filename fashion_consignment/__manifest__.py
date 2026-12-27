@@ -1,0 +1,32 @@
+{
+    "name": "Fashion Consignment",
+    "summary": "Consignment notes, stock write-off / posting / regrading documents, "
+               "shared subcontracting BoMs and editable line amounts for fashion brands",
+    "version": "19.0.1.0.0",
+    "author": "Wellrun Labs",
+    "website": "https://wellrunlabs.com",
+    "support": "hello@wellrunlabs.com",
+    "license": "LGPL-3",
+    "category": "Inventory/Inventory",
+    "depends": [
+        "stock_account",
+        "purchase_stock",
+        "sale",
+        "mrp_subcontracting",
+        "mail",
+    ],
+    "data": [
+        "security/ir.model.access.csv",
+        "data/stock_document_data.xml",
+        "views/stock_document_views.xml",
+        "views/line_amount_views.xml",
+        "views/mrp_bom_views.xml",
+        "views/stock_warehouse_views.xml",
+        "views/res_config_settings_views.xml",
+        "report/consignment_note.xml",
+        "views/stock_picking_views.xml",
+    ],
+    "images": ["static/description/banner.png"],
+    "installable": True,
+    "application": False,
+}

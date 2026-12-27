@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fc_stock_document_list" model="ir.ui.view">
+        <field name="name">fc.stock.document.list</field>
+        <field name="model">fc.stock.document</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'draft'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="doc_type" optional="hide"/>
+                <field name="location_id"/>
+                <field name="account_id" optional="show"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fc_stock_document_search" model="ir.ui.view">
+        <field name="name">fc.stock.document.search</field>
+        <field name="model">fc.stock.document</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="line_ids" string="Product" filter_domain="['|', ('line_ids.product_id', 'ilike', self), ('line_ids.product_to_id', 'ilike', self)]"/>
+                <field name="location_id"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="done" string="Done" domain="[('state', '=', 'done')]"/>
+                <group>
+                    <filter name="group_location" string="Location" context="{'group_by': 'location_id'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="fc_stock_document_form" model="ir.ui.view">
+        <field name="name">fc.stock.document.form</field>
+        <field name="model">fc.stock.document</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_validate" type="object" string="Validate" class="oe_highlight"
+                            invisible="state != 'draft'" data-hotkey="v"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_journal_entries" type="object" class="oe_stat_button"
+                                icon="fa-book" string="Journal Entries" invisible="not account_move_ids"/>
+                        <button name="action_view_stock_moves" type="object" class="oe_stat_button"
+                                icon="fa-exchange" string="Stock Moves" invisible="not move_ids"/>
+                        <field name="account_move_ids" invisible="1"/>
+                        <field name="move_ids" invisible="1"/>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="doc_type" invisible="1"/>
+                            <field name="date" readonly="state == 'done'"/>
+                            <field name="location_id" readonly="state == 'done'" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="account_id" string="Expense Account"
+                                   invisible="doc_type != 'writeoff'" required="doc_type == 'writeoff'"
+                                   readonly="state == 'done'" options="{'no_create': True}"/>
+                            <field name="account_id" string="Counterpart Account"
+                                   invisible="doc_type != 'posting'" required="doc_type == 'posting'"
+                                   readonly="state == 'done'" options="{'no_create': True}"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Products" name="lines">
+                            <field name="line_ids" readonly="state == 'done'">
+                                <list editable="bottom">
+                                    <field name="doc_type" column_invisible="1"/>
+                                    <field name="state" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="company_id" column_invisible="1"/>
+                                    <field name="product_id" string="Product" options="{'no_create': True}"/>
+                                    <field name="product_to_id" column_invisible="parent.doc_type != 'regrading'"
+                                           required="doc_type == 'regrading'" options="{'no_create': True}"/>
+                                    <field name="quantity"/>
+                                    <field name="uom_id" optional="show"/>
+                                    <field name="price_unit" readonly="doc_type != 'posting'" force_save="1"/>
+                                    <field name="amount" sum="Total" readonly="doc_type != 'posting'" force_save="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Note" name="note">
+                            <field name="note" placeholder="Reason, comment..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_fc_writeoff" model="ir.actions.act_window">
+        <field name="name">Write-offs</field>
+        <field name="res_model">fc.stock.document</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('doc_type', '=', 'writeoff')]</field>
+        <field name="context">{'default_doc_type': 'writeoff'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a write-off</p>
+            <p>Writes products off a location and posts the cost to an expense account in one step.</p>
+        </field>
+    </record>
+    <record id="action_fc_posting" model="ir.actions.act_window">
+        <field name="name">Postings</field>
+        <field name="res_model">fc.stock.document</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('doc_type', '=', 'posting')]</field>
+        <field name="context">{'default_doc_type': 'posting'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a posting</p>
+            <p>Posts surplus products into a location at the amount you enter, with the journal entry.</p>
+        </field>
+    </record>
+    <record id="action_fc_regrading" model="ir.actions.act_window">
+        <field name="name">Regradings</field>
+        <field name="res_model">fc.stock.document</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('doc_type', '=', 'regrading')]</field>
+        <field name="context">{'default_doc_type': 'regrading'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a regrading</p>
+            <p>Replaces one product with another at the same cost (e.g. wrong size or color).</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_fc_writeoff" name="Write-offs" parent="stock.menu_stock_adjustments"
+              action="action_fc_writeoff" sequence="50"/>
+    <menuitem id="menu_fc_posting" name="Postings" parent="stock.menu_stock_adjustments"
+              action="action_fc_posting" sequence="51"/>
+    <menuitem id="menu_fc_regrading" name="Regradings" parent="stock.menu_stock_adjustments"
+              action="action_fc_regrading" sequence="52"/>
+</odoo>

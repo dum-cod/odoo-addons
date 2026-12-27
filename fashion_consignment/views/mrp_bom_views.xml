@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fc_mrp_bom_form" model="ir.ui.view">
+        <field name="name">mrp.bom.form.fc.wide</field>
+        <field name="model">mrp.bom</field>
+        <field name="inherit_id" ref="mrp.mrp_bom_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_fc_view_generated" type="object" class="oe_stat_button" icon="fa-sitemap"
+                        invisible="product_tmpl_id or fc_generated_count == 0">
+                    <field name="fc_generated_count" widget="statinfo" string="Products"/>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='product_tmpl_id']" position="attributes">
+                <attribute name="placeholder">Empty: all products of the subcontractors</attribute>
+            </xpath>
+            <xpath expr="//field[@name='product_tmpl_id']" position="after">
+                <field name="fc_categ_ids" widget="many2many_tags"
+                       invisible="product_tmpl_id or type != 'subcontract'"/>
+                <field name="fc_generated_from_id" invisible="not fc_generated_from_id"/>
+                <field name="fc_detached" invisible="not fc_generated_from_id"/>
+            </xpath>
+            <xpath expr="//page[@name='miscellaneous']" position="before">
+                <page string="Applied to Products" name="fc_generated" invisible="product_tmpl_id or fc_generated_count == 0">
+                    <field name="fc_generated_ids" readonly="1" context="{'active_test': False}">
+                        <list>
+                            <field name="product_tmpl_id"/>
+                            <field name="fc_detached"/>
+                            <field name="active" widget="boolean_toggle" readonly="1"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="fc_mrp_bom_list" model="ir.ui.view">
+        <field name="name">mrp.bom.list.fc.wide</field>
+        <field name="model">mrp.bom</field>
+        <field name="inherit_id" ref="mrp.mrp_bom_tree_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_tmpl_id']" position="after">
+                <field name="fc_generated_from_id" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="fc_mrp_bom_search" model="ir.ui.view">
+        <field name="name">mrp.bom.search.fc.wide</field>
+        <field name="model">mrp.bom</field>
+        <field name="inherit_id" ref="mrp.view_mrp_bom_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter name="fc_hide_auto" string="Without Automatic Copies"
+                        domain="['|', ('fc_generated_from_id', '=', False), ('fc_detached', '=', True)]"/>
+                <filter name="fc_only_auto" string="Automatic Copies"
+                        domain="[('fc_generated_from_id', '!=', False)]"/>
+                <group>
+                    <filter name="fc_group_source" string="Generated From"
+                            context="{'group_by': 'fc_generated_from_id'}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="mrp.mrp_bom_form_action" model="ir.actions.act_window">
+        <field name="context">{'default_company_id': allowed_company_ids[0], 'search_default_fc_hide_auto': 1}</field>
+    </record>
+</odoo>

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_consignment_note_document">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <t t-set="o" t-value="o.with_context(lang=o.partner_id.lang or o.env.lang)"/>
+                <t t-set="data" t-value="o._fc_consignment_lines()"/>
+                <t t-set="cur" t-value="data['currency']"/>
+                <t t-set="lines" t-value="data['lines']"/>
+                <div class="page fc-consignment">
+                    <style>
+                        .fc-consignment, .fc-consignment * { box-shadow: none !important; }
+                        .fc-consignment h2 { margin: 0 0 8px 0 !important; }
+                        .fc-consignment .fc-head { font-size: 0.85em; margin-bottom: 12px; border: none !important; }
+                        .fc-consignment table.fc-lines { width: 100%; border-collapse: collapse !important; font-size: 0.85em; border: none !important; }
+                        .fc-consignment table.fc-lines thead, .fc-consignment table.fc-lines tbody,
+                        .fc-consignment table.fc-lines tr, .fc-consignment table.fc-lines th,
+                        .fc-consignment table.fc-lines td { border: none !important; background: none !important; }
+                        .fc-consignment table.fc-lines th, .fc-consignment table.fc-lines td { padding: 3px 6px !important; line-height: 1.2 !important; }
+                        .fc-consignment table.fc-lines th { border-bottom: 1px solid #8a8a8a !important; text-transform: uppercase; font-size: 0.85em; font-weight: normal; color: #555555; }
+                        .fc-consignment table.fc-lines tbody tr td { border-bottom: 1px solid #e6e6e6 !important; }
+                        .fc-consignment table.fc-lines tr { page-break-inside: avoid; }
+                        .fc-consignment tbody.fc-keep { page-break-inside: avoid; }
+                        .fc-consignment table.fc-lines tbody tr.fc-last td { border-bottom: 1px solid #8a8a8a !important; }
+                        .fc-consignment table.fc-lines tbody tr.fc-total td { border: none !important; font-weight: bold; }
+                    </style>
+                    <h2>Consignment Note <span t-field="o.name"/></h2>
+                    <div class="row fc-head">
+                        <div class="col-9">
+                            <strong>Consignee</strong><br/>
+                            <span t-field="o.partner_id"
+                                  t-options='{"widget": "contact", "fields": ["name", "address", "phone"], "no_marker": True}'/>
+                        </div>
+                        <div class="col-3 text-end">
+                            <strong>Date</strong><br/>
+                            <span t-out="(o.date_done or o.scheduled_date)" t-options='{"widget": "date"}'/>
+                        </div>
+                    </div>
+                    <table class="fc-lines">
+                        <thead>
+                            <tr>
+                                <th class="text-start">Product</th>
+                                <th class="text-end">Qty</th>
+                                <th class="text-end">Consignment Price</th>
+                                <th class="text-end">Amount</th>
+                                <th class="text-end">Retail Price</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="lines[:-1]" t-as="line">
+                                <t t-call="fashion_consignment.report_consignment_note_line"/>
+                            </tr>
+                        </tbody>
+                        <!-- last product and the total stay on the same page -->
+                        <tbody class="fc-keep">
+                            <tr t-foreach="lines[-1:]" t-as="line" class="fc-last">
+                                <t t-call="fashion_consignment.report_consignment_note_line"/>
+                            </tr>
+                            <tr class="fc-total">
+                                <td>Total</td>
+                                <td class="text-end"><span t-out="data['qty']" t-options='{"widget": "float", "precision": 0}'/></td>
+                                <td/>
+                                <td class="text-end"><span t-out="data['amount']" t-options='{"widget": "monetary", "display_currency": cur}'/></td>
+                                <td/>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div t-if="o.note" class="mt-2"><span t-field="o.note"/></div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_consignment_note_line">
+        <td><span t-out="line['product']"/></td>
+        <td class="text-end"><span t-out="line['qty']" t-options='{"widget": "float", "precision": 0}'/></td>
+        <td class="text-end"><span t-out="line['price']" t-options='{"widget": "monetary", "display_currency": cur}'/></td>
+        <td class="text-end"><span t-out="line['amount']" t-options='{"widget": "monetary", "display_currency": cur}'/></td>
+        <td class="text-end"><span t-out="line['retail']" t-options='{"widget": "monetary", "display_currency": cur}'/></td>
+    </template>
+
+    <template id="report_consignment_note">
+        <t t-foreach="docs" t-as="o">
+            <t t-call="fashion_consignment.report_consignment_note_document"/>
+        </t>
+    </template>
+
+    <record id="action_report_consignment_note" model="ir.actions.report">
+        <field name="name">Consignment Note</field>
+        <field name="model">stock.picking</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">fashion_consignment.report_consignment_note</field>
+        <field name="report_file">fashion_consignment.report_consignment_note</field>
+        <field name="print_report_name">'Consignment Note - %s - %s' % (object.partner_id.name or '', object.name)</field>
+        <field name="binding_model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>
